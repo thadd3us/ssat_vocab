@@ -7,13 +7,13 @@ const { Vocab, DEF_TO_WORD, WORD_TO_DEF, SENTENCE, SYNONYM, ANTONYM, ANALOGY, MI
 
 test("groups preserve order", () => {
   const g = vocab.groups;
-  assert.equal(g.length, 52);
-  assert.deepEqual(g.slice(0, -1).map((x) => x.length), Array(51).fill(20));
-  assert.equal(g.at(-1).length, 19);
-  assert.deepEqual(g.flat().map((e) => e.rank), Array.from({ length: 1039 }, (_, i) => i + 1));
+  assert.equal(g.length, 77);
+  assert.deepEqual(g.slice(0, -1).map((x) => x.length), Array(76).fill(20));
+  assert.equal(g.at(-1).length, 8);
+  assert.deepEqual(g.flat().map((e) => e.rank), Array.from({ length: 1528 }, (_, i) => i + 1));
   assert.equal(vocab.group(1)[0].word, "salacious");
   assert.throws(() => vocab.group(0));
-  assert.throws(() => vocab.group(53));
+  assert.throws(() => vocab.group(78));
 });
 
 test("groups 1-6 stay as they were studied; Manhattan Review's words start at group 7", () => {
