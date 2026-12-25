@@ -148,9 +148,10 @@ answer, or another opposite, listed either way). A word with no antonyms gets a 
 is one of the four), `pos` is D's part of speech, `difficulty` runs 1–5, `relation` names the relationship in
 a few words ("opposites", "tool and its use", "mood and weather"), and `rule` is a defining sentence with `{A}`
 and `{B}` in it that both pairs plug into ("A {A} is famously {B}." gives "A mule is famously obstinate." and
-"A lamb is famously docile."). The quiz shows A, B, C and asks for D; of the 4 wrong options, 3 come from the
-analogy's curated `distractors` (related words that don't fit the relationship, or fit it backwards) and one is a
-random word with D's part of speech. After the answer, the feedback shows the rule filled in for both pairs.
+"A lamb is famously docile."). The quiz shows A, B, C and asks for D. The 4 wrong options are exactly the
+analogy's 4 hand-picked `distractors`, with no random words: related words that don't fit the relationship, or
+fit it backwards, and that a careful student couldn't defend as right (a test checks there are exactly 4).
+After the answer, the feedback shows the rule filled in for both pairs.
 
 After any answer, the feedback panel covers the answer choices, just under the question, and starts with
 the target word. Fill-the-blank and analogy questions fill the answer into the blank. For the other question

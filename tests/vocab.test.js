@@ -221,13 +221,12 @@ test("synonym and antonym questions mix in the classic trap and random words", (
   assert.ok(random > 80, `${random} random words`);
 });
 
-test("analogy questions: three curated distractors and one other word", () => {
+test("analogy questions offer exactly the answer and the analogy's own distractors", () => {
   const rng = seededRandom(9);
-  for (const target of vocab.group(3)) {
+  for (const target of vocab.entries) {
     const q = vocab.buildQuestion(target, ANALOGY, rng, vocab.group(3));
-    const an = target.analogies[0];
-    const curated = q.optionWords.filter((w, i) => i !== q.answerIndex && an.distractors.includes(w));
-    assert.ok(curated.length >= 3, `${target.word}: ${q.optionWords}`);
+    const an = target.analogies.find((x) => x.terms[3] === q.analogy.terms[3] && x.terms[0] === q.analogy.terms[0]);
+    assert.deepEqual([...q.optionWords].sort(), [an.terms[3], ...an.distractors].sort(), target.word);
     assert.equal(q.prompt, `${an.terms[0]} : ${an.terms[1]} :: ${an.terms[2]} : ?`);
   }
 });
@@ -248,8 +247,14 @@ test("every word has a well-formed analogy that uses it", () => {
       assert.ok(an.rule.includes("{A}") && an.rule.includes("{B}") && !/\{[^AB]/.test(an.rule), `${w}: ${an.rule}`);
       assert.ok(an.relation, w);
       assert.ok(Number.isInteger(an.difficulty) && an.difficulty >= 1 && an.difficulty <= 5, w);
-      assert.ok(an.distractors.length >= 3, w);
-      for (const d of an.distractors) assert.ok(!an.terms.map(lc).includes(lc(d)), `${w}: distractor ${d} is a term`);
+      // Exactly one wrong answer per remaining slot, all distinct, none a term or the answer's synonym.
+      assert.equal(an.distractors.length, N_OPTIONS[ANALOGY] - 1, w);
+      assert.equal(new Set(an.distractors.map(lc)).size, an.distractors.length, `${w}: repeated distractor`);
+      for (const d of an.distractors) {
+        assert.ok(!an.terms.map(lc).includes(lc(d)), `${w}: distractor ${d} is a term`);
+        assert.ok(!vocab.sameAsWord(an.terms[3], d), `${w}: distractor ${d} means the same as the answer`);
+        assert.equal(d, d.trim(), `${w}: distractor "${d}" has stray spaces`);
+      }
       assert.ok(["adj.", "n.", "v.", "adv."].includes(an.pos), `${w}: pos ${an.pos}`);
     }
   }

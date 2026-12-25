@@ -166,7 +166,7 @@ class Vocab {
   // Synonym, antonym, and analogy questions: the answer is a word picked from the target's
   // own data, and the wrong words are curated (`curated`: [[words, how many], ...]), then
   // random words from `pool`, none of which could also be right (`bad`).
-  buildWordQuestion(target, mode, answer, curated, bad, pos, rng, pool, extra) {
+  buildWordQuestion(target, mode, answer, curated, bad, pos, rng, pool) {
     const nWrong = N_OPTIONS[mode] - 1;
     const wrong = [];
     const seen = new Set([lower(answer)]);
@@ -191,7 +191,7 @@ class Vocab {
     }
     const optionWords = shuffle([answer, ...wrong], rng);
     return { mode, word: target.word, pos: target.pos, options: optionWords, optionWords,
-             answerIndex: optionWords.indexOf(answer), answerWord: answer, ...extra };
+             answerIndex: optionWords.indexOf(answer), answerWord: answer };
   }
 
   // Build a multiple-choice question.
@@ -211,8 +211,8 @@ class Vocab {
   // four wrong answers, one is an antonym (or a synonym: the classic trap), one a look-alike
   // from its distractors, and two are random words.
   // A word with no antonyms gets a synonym question instead. ANALOGY shows one of the word's
-  // analogies with its last word missing; its curated distractors are related words that
-  // don't fit the relationship (or fit it backwards), and one more option is a random word.
+  // analogies with its last word missing, and its four curated distractors (N_OPTIONS - 1):
+  // related words that don't fit the relationship (or fit it backwards). Nothing random.
   buildQuestion(target, mode, rng = Math.random, pool = null, { firstTry = false } = {}) {
     if (mode === MIXED) {
       const modes = [WORD_TO_DEF, DEF_TO_WORD];
@@ -240,12 +240,12 @@ class Vocab {
     if (mode === ANALOGY) {
       const an = pick(target.analogies);
       const [a, b, c, d] = an.terms;
-      const terms = new Set(an.terms.map(lower));
-      const bad = (w) => terms.has(lower(w)) || this.sameAsWord(d, w);
-      const q = this.buildWordQuestion(target, mode, d, [[an.distractors, N_OPTIONS[ANALOGY] - 2]], bad, an.pos, rng, pool,
-                                       { analogy: { terms: [a, b, c, d], relation: an.relation, rule: an.rule,
-                                                    difficulty: an.difficulty } });
-      return { ...q, prompt: `${a} : ${b} :: ${c} : ?` };
+      // The wrong answers are exactly the analogy's own four hand-picked distractors: no
+      // random words, since a random word can turn out to fit the relationship too.
+      const optionWords = shuffle([d, ...an.distractors], rng);
+      return { mode, word: target.word, pos: target.pos, options: optionWords, optionWords,
+               answerIndex: optionWords.indexOf(d), answerWord: d, prompt: `${a} : ${b} :: ${c} : ?`,
+               analogy: { terms: [a, b, c, d], relation: an.relation, rule: an.rule, difficulty: an.difficulty } };
     }
     const nWrong = N_OPTIONS[mode] - 1;
     const nFromDistractors = mode === SENTENCE ? Math.ceil(nWrong / 2) : Math.floor(nWrong / 2);
