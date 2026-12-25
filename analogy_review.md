@@ -96,3 +96,5 @@ The app now shows exactly the four curated distractors, so each one had to be wr
 - **A true fact that isn't the relationship.** rainbow *colorful*, boulder *gray*, glass *clear*, chameleon *green*, encyclopedia *alphabetical*.
 - **A near-synonym of the answer, or a second valid answer.** obsolete → *useful* (vs. current), holiday → *vacation*, dodge a *punch* (vs. blow), arsonist → *burn*, eulogy → *mourn*.
 - **A word that fits the rule sentence as written.** "The tide can *rise*", "A good soldier needs a *weapon*", "An alarm is built to *ring*".
+
+The 489 words added later (1,528 total) got the same read: 78 of their analogies had distractors replaced, such as create → *invent* (vs. make), forecast → *weather* (vs. future), and *arrow* for what darts (vs. hummingbird).
